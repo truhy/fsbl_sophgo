@@ -7,20 +7,31 @@
 # usage. Other command line options like "-s" are still propagated as usual.
 MAKEOVERRIDES =
 
-S := $(shell printf '\033[1;34;40m  MAKECMDGOALS %s \033[0m\n' '${MAKECMDGOALS}')
-$(info ${S})
+ifeq ($(BOARD),duo)
+BOOT_CPU := riscv
+endif
 
-ARCH ?=
-
-ifneq ($(origin CROSS_COMPILE),command line)
-ifeq ($(ARCH),riscv)
-CROSS_COMPILE := ${CROSS_COMPILE_GLIBC_RISCV64}
-BOOT_CPU ?= riscv
+ifeq ($(BOOT_CPU),riscv)
+ARCH := riscv
 else
-CROSS_COMPILE := ${CROSS_COMPILE_64}
-BOOT_CPU := aarch64
 ARCH := aarch64
 endif
+
+ifeq ($(BOARD),duo)
+CHIP_ARCH := cv180x
+DDR_CFG := ddr2_1333_x16
+TEST_FROM_SPINOR1 := 0
+PAGE_SIZE_64KB := 1
+else ifeq ($(BOARD),duo256m)
+CHIP_ARCH := cv181x
+DDR_CFG := ddr3_1866_x16
+TEST_FROM_SPINOR1 := 0
+PAGE_SIZE_64KB := 1
+else ifeq ($(BOARD),duos)
+CHIP_ARCH := cv181x
+DDR_CFG := ddr3_1866_x16
+TEST_FROM_SPINOR1 := 0
+PAGE_SIZE_64KB := 1
 endif
 
 ifeq (${CHIP_ARCH},)
@@ -43,7 +54,6 @@ ENABLE_ASSERTIONS := 1
 PRINTF_TIMESTAMP := 0
 
 NANDBOOT_V2 := 1
-
 
 ifeq ($(STORAGE),spinor)
 CFLAGS += -DBOOT_SPINOR
@@ -141,8 +151,17 @@ ASFLAGS += -g -Wa,--gdwarf-2
 # Include the CPU specific operations makefile
 include lib/cpu/${BOOT_CPU}/cpu.mk
 
-INCLUDES += -Ibuild
+INCLUDES += -Ibuild -Iboard
 INCLUDES += -Iinclude/cpu
+
+# Board specific defines
+ifeq ($(BOARD),duo)
+$(eval $(call add_define,BOARD_DUO))
+else ifeq ($(BOARD),duo256m)
+$(eval $(call add_define,BOARD_DUO256M))
+else ifeq ($(BOARD),duos)
+$(eval $(call add_define,BOARD_DUOS))
+endif
 
 ifeq (${STORAGE_TYPE},spinand)
 $(eval $(call add_define,BOOT_FROM_NAND))
@@ -192,6 +211,16 @@ $(eval $(call add_define,RTOS_ENABLE_FREERTOS))
 $(eval $(call add_define_val,RTOS_DUMP_PRINT_SZ_IDX,${RTOS_DUMP_PRINT_SZ_IDX}))
 $(eval $(call add_define_val,RTOS_FAST_IMAGE_TYPE,${RTOS_FAST_IMAGE_TYPE}))
 $(eval $(call add_define_val,RTOS_DUMP_PRINT_ENABLE,$(call yn10,${RTOS_DUMP_PRINT_ENABLE})))
+endif
+
+ifeq ($(BUILD_MODE),jtag)
+$(eval $(call add_define,BUILD_JTAG))
+else ifeq ($(BUILD_MODE),nomon)
+$(eval $(call add_define,BUILD_NOMON))
+endif
+
+ifeq (${BUILD_BOOT0},y)
+$(eval $(call add_define,ENABLE_BOOT0))
 endif
 
 ifeq ($(OD_CLK_SEL),y)

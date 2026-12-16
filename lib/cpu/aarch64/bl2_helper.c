@@ -294,7 +294,13 @@ void jump_to_monitor(uintptr_t monitor_entry, uintptr_t next_addr)
 
 void jump_to_loader_2nd(uintptr_t loader_2nd_entry)
 {
+#ifdef BUILD_NOMON
+	// Stay in secure mode and jump to 2nd loader
+	void (*entry)() = (void *)loader_2nd_entry;
+	entry();
+#else
 	switch_el3_to_el2_ns(loader_2nd_entry);
+#endif
 }
 
 void bl2_smc_handler(void)

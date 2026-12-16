@@ -7,11 +7,11 @@
 EXTRA_DEPS = Makefile ${PLAT_MAKEFILE_FULL}
 
 define print_target
-	@printf '\033[1;34;40m  TARGET $@ \033[0m\n'
+	$(info [TARGET] $@)
 endef
 
 define print_var
-    $(info $(shell printf '\033[1;34;40m  [VAR] $1=%s \033[0m\n' '${$1}'))
+    $(info [VAR] $1=${$1})
 endef
 
 # Report an error if the eval make function is not available.
@@ -212,10 +212,16 @@ define SOURCES_TO_OBJS
         $(notdir $(patsubst %.S,%.o,$(filter %.S,$(1))))
 endef
 
+ifeq ($(OS),Windows_NT)
+DT := date /t
+else
+DT := date -Is
+endif
+
 # Allow overriding the timestamp, for example for reproducible builds, or to
 # synchronize timestamps across multiple projects.
 # This must be set to a C string (including quotes where applicable).
-BUILD_MESSAGE_TIMESTAMP := "$(shell date -Is)"
+BUILD_MESSAGE_TIMESTAMP := "$(shell date "+%Y-%m-%dT%H:%M:%S%z")"
 
 # MAKE_BL macro defines the targets and options to build each BL image.
 # Arguments:

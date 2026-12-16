@@ -9,13 +9,20 @@ ASFLAGS +=\
 
 TF_CFLAGS += \
 	$(CPPFLAGS) \
-	-march=armv8-a -mstrict-align \
-	-ffreestanding -fno-builtin -Wall -std=gnu99 \
-	-Os -ffunction-sections -fdata-sections \
+	-march=armv8-a \
+	-mstrict-align \
+	-ffreestanding \
+	-fno-builtin \
+	-Wall \
+	-std=gnu99 \
+	-Os \
+	-ffunction-sections \
+	-fdata-sections \
 	-fno-delete-null-pointer-checks
 
 TF_LDFLAGS += \
-	--fatal-warnings -Os \
+	--fatal-warnings \
+	-Os \
 	--gc-sections \
 	${TF_LDFLAGS_aarch64}
 

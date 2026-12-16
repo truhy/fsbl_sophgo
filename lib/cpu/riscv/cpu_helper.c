@@ -10,12 +10,20 @@
 
 void sync_cache(void)
 {
+	/*
 	asm volatile(
 			"icache.iall\n"
 			"sync.i\n"
 			:
 			:
 			: "memory");
+	*/
+	asm volatile(
+		".long 0x0100000b \n"  // icache.iall
+		".long 0x01a0000b \n"  // sync.i
+		:
+		:
+		: "memory");
 }
 
 void cpu_report_exception(unsigned int exception_type)

@@ -47,6 +47,23 @@ int dec_verify_image(const void *image, size_t size, size_t dec_skip, struct fip
 }
 #endif
 
+void __attribute__((optimize("O0"))) jtag_wait(void){
+	while(1) __asm__ __volatile__("");  // prevent optimization
+}
+
+void jtag_setup(void){
+	// Init sys PLL and switch clocks to PLL
+	sys_pll_init();
+	sys_switch_all_to_pll();
+
+	// Enable RISC-V C906 small CPU but leave it in non-run mode
+	mmio_clrbits_32(0x020b0004, 1 << 13);   // Put C906 small CPU into halt mode, stays halted even after reset release
+	mmio_setbits_32(0x03003024, 1 << 6);	// Reset release RISC-V C906 small CPU
+
+	NOTICE("JTAG mode\n");
+	jtag_wait();
+}
+
 void bl2_main(void)
 {
 	uint32_t v = p_rom_api_get_boot_src();
@@ -67,7 +84,7 @@ void bl2_main(void)
 	INFO("CP_STATE_REG=0x%x\n", mmio_read_32(0x0E000018));
 
 	// print_sram_log();
-	lock_efuse_chipsn();
+	//lock_efuse_chipsn();
 
 	setup_dl_flag();
 
@@ -92,8 +109,13 @@ void bl2_main(void)
 #endif
 	load_ddr();
 
+// Build only for JTAG?
+#ifdef BUILD_JTAG
+	jtag_setup();
+#else
 	load_rest();
 	NOTICE("BL2 end.\n");
+#endif
 
 	while (1)
 		;

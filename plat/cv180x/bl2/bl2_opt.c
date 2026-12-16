@@ -141,7 +141,7 @@ int load_param2(int retry)
 
 int load_ddr(void)
 {
-#ifndef ENABLE_BOOT0
+#if !(defined(ENABLE_BOOT0) || defined(BUILD_JTAG))
 	int retry = 0;
 
 retry_from_flash:
@@ -538,7 +538,7 @@ int load_rest(void)
 
 	// Init sys PLL and switch clocks to PLL
 	sys_pll_init();
-#ifndef ENABLE_BOOT0
+#if !(defined(ENABLE_BOOT0) || defined(BUILD_JTAG))
 #ifdef FSBL_FASTBOOT
 	mmio_write_32(0x030020B8, 0x00030009); // improve axi clock from 300m to 500m
 #endif

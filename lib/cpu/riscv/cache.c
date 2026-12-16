@@ -56,15 +56,17 @@ void flush_dcache_range(uintptr_t start, size_t size)
 
 void enable_dcache(void)
 {
+	// 0x7c1 = MHCR
 	asm volatile(
-		"csrs mhcr, %0;" ::"rI"(0x2)
+		"csrs 0x7c1, %0;" ::"rI"(0x2)
 	);
 }
 
 void disable_dcache(void)
 {
+	// 0x7c1 = MHCR
 	asm volatile(
-		"csrc mhcr, %0;" ::"rI"(0x2)
+		"csrc 0x7c1, %0;" ::"rI"(0x2)
 	);
 }
 

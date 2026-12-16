@@ -4,7 +4,8 @@ ASFLAGS +=\
 	$(CPPFLAGS) \
 	-DRISCV \
 	-D__ASSEMBLY__ \
-	-march=rv64imafdcvxthead -mstrict-align \
+	-march=rv64imafdc_xtheadba_xtheadbb_xtheadcmo_xtheadsync \
+	-mstrict-align \
 	-mcmodel=medany \
 	-mabi=lp64d \
 	-ffreestanding  \
@@ -13,15 +14,22 @@ ASFLAGS +=\
 TF_CFLAGS += \
 	$(CPPFLAGS) \
 	-DRISCV \
-	-march=rv64imafdcvxthead \
+	-march=rv64imafdc_xtheadba_xtheadbb_xtheadcmo_xtheadsync \
 	-mcmodel=medany \
 	-mabi=lp64d \
-	-ffreestanding -fno-builtin -Wall -std=gnu99 \
-	-Os -ffunction-sections -fdata-sections \
+	-ffreestanding \
+	-fno-builtin \
+	-Wall \
+	-std=gnu99 \
+	-Os \
+	-ffunction-sections \
+	-fdata-sections \
 	-fno-delete-null-pointer-checks
 
 TF_LDFLAGS += \
-	--fatal-warnings -Os \
+	-m elf64lriscv\
+	--fatal-warnings \
+	-Os \
 	--gc-sections \
 	${TF_LDFLAGS_aarch64}
 

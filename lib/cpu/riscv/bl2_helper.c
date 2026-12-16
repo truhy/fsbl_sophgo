@@ -66,4 +66,6 @@ void jump_to_monitor(uintptr_t monitor_entry, uintptr_t next_addr)
 
 void jump_to_loader_2nd(uintptr_t loader_2nd_entry)
 {
+	void (*entry)() = (void *)loader_2nd_entry;
+	entry();
 }

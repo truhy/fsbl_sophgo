@@ -4,6 +4,48 @@ FSBL
 FSBL is First Stage Boot Loader.
 Act as ATF BL2.
 
+FSBL project for cv18xx series SOC.
+Builds the FSBL and combines all into a single fip.bin bootable image.  Copy it to a FAT partitioned SD card.
+
+Build example for Milk V Duo
+----------------------------
+
+RISC-V C906 FSBL that runs a standalone helloworld program:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duo OD_CLK_SEL=y BUILD_MODE=nomon LOADER_2ND_PATH=../bl33/hello_riscv/hello.bin
+
+RISC-V C906 FSBL for JTAG that boots to an infinity loop:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duo OD_CLK_SEL=y BUILD_MODE=jtag
+
+Build example for Milk V Duo 256M
+---------------------------------
+
+RISC-V C906 FSBL that runs a standalone helloworld program:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duo256m OD_CLK_SEL=y BUILD_MODE=nomon LOADER_2ND_PATH=../bl33/hello_riscv/hello.bin
+
+Arm Cortex-A53 FSBL that runs a standalone helloworld program:
+make CROSS_COMPILE=aarch64-none-elf- BOOT_CPU=aarch64 BOARD=duo256m OD_CLK_SEL=y BUILD_MODE=nomon LOADER_2ND_PATH=../bl33/hello_aarch64/hello.bin
+
+RISC-V C906 FSBL for JTAG that boots to an infinity loop:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duo256m OD_CLK_SEL=y BUILD_MODE=jtag
+
+Arm Cortex-A53 FSBL for JTAG that boots to an infinity loop:
+make CROSS_COMPILE=aarch64-none-elf- BOOT_CPU=aarch64 BOARD=duo256m OD_CLK_SEL=y BUILD_MODE=jtag
+
+Build example for Milk V Duo S
+------------------------------
+
+RISC-V C906 FSBL that runs a standalone helloworld program:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duos OD_CLK_SEL=y BUILD_MODE=nomon LOADER_2ND_PATH=../bl33/hello_riscv/hello.bin
+
+Arm Cortex-A53 FSBL that runs a standalone helloworld program:
+make CROSS_COMPILE=aarch64-none-elf- BOOT_CPU=aarch64 BOARD=duos OD_CLK_SEL=y BUILD_MODE=nomon LOADER_2ND_PATH=../bl33/hello_aarch64/hello.bin
+
+RISC-V C906 FSBL for JTAG that boots to an infinity loop:
+make CROSS_COMPILE=riscv-none-elf- BOOT_CPU=riscv BOARD=duos OD_CLK_SEL=y BUILD_MODE=jtag
+
+Arm Cortex-A53 FSBL for JTAG that boots to an infinity loop:
+make CROSS_COMPILE=aarch64-none-elf- BOOT_CPU=aarch64 BOARD=duos OD_CLK_SEL=y BUILD_MODE=jtag
+
 License
 =======
 

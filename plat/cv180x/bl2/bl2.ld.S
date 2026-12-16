@@ -21,6 +21,17 @@ MEMORY {
     SRAM (rwx): ORIGIN = TPU_SRAM_BASE, LENGTH = TPU_SRAM_SIZE
 }
 
+/* A solution to the linker warning of first load segment having rwx is to manually create the program headers with the correct segment flags */
+/* Without this, the linker will create default LOAD segment having flags specified by the MEMORY, i.e. rwx flags above */
+/* FLAGS bits: bit2 = read    (r)           */
+/*             bit1 = write   (w)           */
+/*             bit0 = execute (x)           */
+/* Examples: 4 = r, 5 = rx, 6 = rw, 7 = rwx */
+PHDRS {
+	__LOAD_RX PT_LOAD FLAGS(5);
+	__LOAD_RW PT_LOAD FLAGS(6);
+}
+
 SECTIONS
 {
     . = BL2_BASE;
@@ -35,7 +46,7 @@ SECTIONS
         *(.rodata*)
 
         __RO_END__ = .;
-    } >RAM
+    } >RAM : __LOAD_RX
 
     /*
      * .data must be placed at a lower address than the stacks if the stack
@@ -48,7 +59,7 @@ SECTIONS
         *(.data*)
         . = ALIGN(16);
         __DATA_END__ = .;
-    } >RAM
+    } >RAM : __LOAD_RW
 
     stacks (NOLOAD) : {
         . = ALIGN(64);
@@ -56,7 +67,7 @@ SECTIONS
         . += PLATFORM_STACK_SIZE;
         . = ALIGN(64);
         __STACKS_END__ = .;
-    } >RAM
+    } >RAM : __LOAD_RW
 
     /*
      * The .bss section gets initialised to 0 at runtime.
@@ -70,7 +81,7 @@ SECTIONS
         *(COMMON)
         . = ALIGN(16);
         __BSS_END__ = .;
-    } >RAM
+    } >RAM : __LOAD_RW
 
     /*
      * Define a linker symbol to mark end of the RW memory area for this
@@ -93,6 +104,6 @@ SECTIONS
     KEEP(*(.suspend_data))
     . = ALIGN(8);
     __suspend_sect_end = .;
-  } > SRAM
+  } > SRAM : __LOAD_RW
     #include <rom_api_refer.h>
 }
