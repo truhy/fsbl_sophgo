@@ -4,6 +4,7 @@
 #include <bl2.h>
 #include <string.h>
 #include <delay_timer.h>
+#include <rom_api.h>
 #include <cv180x_pinlist_swconfig.h>
 #include <cv180x_reg_fmux_gpio.h>
 
@@ -82,6 +83,9 @@ void jtag_setup(void){
 
 void bl2_main(void)
 {
+	if (p_rom_api_get_boot_src() != BOOT_SRC_UART)
+		console_init(0, PLAT_UART_CLK_IN_HZ, PLAT_CONSOLE_BAUDRATE);
+	
 	ATF_STATE = ATF_STATE_BL2_MAIN;
 	time_records->fsbl_start = read_time_ms();
 
