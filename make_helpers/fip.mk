@@ -81,8 +81,7 @@ fip_boot0: fip-dep
 ifeq (${BUILD_MODE},jtag)
 	$(print_target)
 	${Q}echo "  [GEN] boot0 (jtag)"
-	${Q}. ${BUILD_PLAT}/blmacros.env && \
-	$(PY) ${FIPTOOL} -v genfip \
+	${Q}$(PY) ${FIPTOOL} -v genfip \
 		'${BUILD_PLAT}/boot0' \
 		--MONITOR_RUNADDR=0x0 \
 		--BLCP_2ND_RUNADDR=0x0 \
@@ -134,8 +133,7 @@ fip-all: fip-dep
 ifeq (${BUILD_MODE},jtag)
 	$(print_target)
 	${Q}echo "  [GEN] fip.bin (jtag)"
-	${Q}. ${BUILD_PLAT}/blmacros.env && \
-	$(PY) ${FIPTOOL} -v genfip \
+	${Q}$(PY) ${FIPTOOL} -v genfip \
 		'${BUILD_PLAT}/fip.bin' ${FIP_COMPRESS_LINE} \
 		--MONITOR_RUNADDR=0x0 \
 		--BLCP_2ND_RUNADDR=0x0 \
@@ -151,8 +149,8 @@ endif
 else ifeq (${BUILD_MODE},nomon)
 	$(print_target)
 	${Q}echo "  [GEN] fip.bin (no monitor)"
-	${Q}. ${BUILD_PLAT}/blmacros.env && \
-	$(PY) ${FIPTOOL} -v genfip \
+ifeq (${BLCP_2ND_PATH},)
+	${Q}$(PY) ${FIPTOOL} -v genfip \
 		'${BUILD_PLAT}/fip.bin' ${FIP_COMPRESS_LINE} \
 		--MONITOR_RUNADDR=0x0 \
 		--BLCP_2ND_RUNADDR=0x0 \
@@ -160,7 +158,20 @@ else ifeq (${BUILD_MODE},nomon)
 		--NOR_INFO=${NOR_INFO} \
 		--NAND_INFO=${NAND_INFO} \
 		--BL2='${BUILD_PLAT}/bl2.bin' \
+		--BLCP_2ND='${BLCP_2ND_PATH}' \
 		--LOADER_2ND='${LOADER_2ND_PATH}'
+else
+	${Q}$(PY) ${FIPTOOL} -v genfip \
+		'${BUILD_PLAT}/fip.bin' ${FIP_COMPRESS_LINE} \
+		--MONITOR_RUNADDR=0x0 \
+		--BLCP_2ND_RUNADDR=${BLCP_2ND_RUNADDR} \
+		--CHIP_CONF='${CHIP_CONF_PATH}' \
+		--NOR_INFO=${NOR_INFO} \
+		--NAND_INFO=${NAND_INFO} \
+		--BL2='${BUILD_PLAT}/bl2.bin' \
+		--BLCP_2ND='${BLCP_2ND_PATH}' \
+		--LOADER_2ND='${LOADER_2ND_PATH}'
+endif
 	${Q}echo "  [LS] " $$(ls -l '${BUILD_PLAT}/fip.bin')
 ifneq (${OUTPUT_DIR_EXISTS},)
 	${Q}cp "${BUILD_PLAT}/fip.bin" "${OUTPUT_DIR}"
